@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SA Portal — Admin Console</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --brand: #c81e32; --ok: #16a34a; --warn: #d97706; --bad: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f1f5f9; color: var(--ink); }
+  header { background: var(--bg); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  header .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); display: inline-block; }
+  header .spacer { flex: 1; }
+  header input { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; border-radius: 8px; padding: 7px 10px; width: 240px; }
+  header button { background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; font-weight: 600; }
+  .summary { display: flex; gap: 14px; padding: 16px 20px 0; flex-wrap: wrap; }
+  .summary .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; min-width: 140px; }
+  .summary .stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .summary .stat strong { display: block; font-size: 22px; margin-top: 3px; }
+  .toolbar { padding: 14px 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .toolbar button, .card button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 12.5px; }
+  .toolbar button:hover, .card button:hover { border-color: #94a3b8; }
+  .toolbar button.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; padding: 6px 20px 30px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card.down { border-color: #fecaca; background: #fff7f7; }
+  .card-head { display: flex; align-items: center; gap: 9px; }
+  .card-head h3 { margin: 0; font-size: 14.5px; }
+  .pill { font-size: 10.5px; padding: 3px 9px; border-radius: 99px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .pill.ok { background: #dcfce7; color: var(--ok); }
+  .pill.down { background: #fee2e2; color: var(--bad); }
+  .pill.warn { background: #fef3c7; color: var(--warn); }
+  .pill.na { background: #e2e8f0; color: var(--muted); }
+  .card .desc { color: var(--muted); font-size: 12px; margin: 6px 0 10px; min-height: 15px; }
+  .metrics { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap; }
+  .metrics b { color: var(--ink); }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .actions .danger { color: var(--bad); }
+  .actions .go { color: var(--ok); }
+  .actions .deploying { opacity: .5; pointer-events: none; }
+  .card .git { font-size: 11px; color: var(--muted); margin-top: 9px; word-break: break-all; }
+  dialog { border: 0; border-radius: 14px; padding: 0; width: min(680px, 94vw); }
+  dialog::backdrop { background: rgba(15, 23, 42, .55); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .dlg-head h2 { margin: 0; font-size: 15px; }
+  .dlg-body { padding: 16px 18px; }
+  .dlg-body .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .dlg-body label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .dlg-body input, .dlg-body select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .dlg-foot { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; gap: 10px; justify-content: flex-end; }
+  .dlg-foot .save { background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 8px 18px; font-weight: 600; cursor: pointer; }
+  .dlg-foot .plain { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  #logView { background: #0b1220; color: #a5f3a5; font-family: Consolas, monospace; font-size: 12px; padding: 14px; height: 420px; overflow: auto; border-radius: 0 0 14px 14px; white-space: pre-wrap; }
+  #deployView { font-family: Consolas, monospace; font-size: 12.5px; padding: 4px 18px 18px; max-height: 380px; overflow: auto; }
+  #deployView .step { padding: 7px 0; border-bottom: 1px dashed var(--line); }
+  #deployView .step small { color: var(--muted); }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .25s; }
+  @media (max-width: 720px) { .dlg-body .row { grid-template-columns: 1fr; } header input { width: 160px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot" id="hdrDot"></span> SA Portal — Admin Console</h1>
+  <span id="hdrEnv" style="color:#94a3b8;font-size:12px"></span>
+  <span class="spacer"></span>
+  <input id="token" type="password" placeholder="Admin token" />
+  <button onclick="saveToken()">Connect</button>
+</header>
+
+<div class="summary" id="summary"></div>
+
+<div class="toolbar">
+  <button class="primary" onclick="openEditor()">+ Add service</button>
+  <button onclick="refresh()">⟳ Refresh</button>
+  <span id="lastRefresh" style="color:var(--muted);font-size:12px"></span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- Service editor dialog -->
+<dialog id="editor">
+  <div class="dlg-head"><h2 id="editorTitle">Add service</h2><button onclick="editor.close()">✕</button></div>
+  <div class="dlg-body">
+    <div class="row">
+      <div><label>Name *</label><input id="f_name" placeholder="gateway" /></div>
+      <div><label>Group</label><input id="f_group" placeholder="edge | core | logic" /></div>
+    </div>
+    <div class="row">
+      <div><label>Systemd unit *</label><input id="f_unit" placeholder="saportal-gateway" /></div>
+      <div><label>Port</label><input id="f_port" type="number" placeholder="8080" /></div>
+    </div>
+    <div class="row">
+      <div><label>Working directory *</label><input id="f_dir" placeholder="/opt/saportal/gateway" /></div>
+      <div><label>Health path</label><input id="f_health" placeholder="/healthz" /></div>
+    </div>
+    <label>Description</label><input id="f_desc" placeholder="What this service does" style="margin-bottom:12px" />
+    <div class="row">
+      <div><label>Git repo (optional)</label><input id="f_repo" placeholder="git@github.com:org/gateway.git" /></div>
+      <div><label>Branch</label><input id="f_branch" placeholder="main" /></div>
+    </div>
+    <label>Build command (optional)</label><input id="f_build" placeholder="go build -o bin/gateway ." />
+  </div>
+  <div class="dlg-foot">
+    <button class="plain" onclick="editor.close()">Cancel</button>
+    <button class="save" onclick="saveService()">Save service</button>
+  </div>
+</dialog>
+
+<!-- Logs dialog -->
+<dialog id="logs">
+  <div class="dlg-head"><h2 id="logsTitle">Logs</h2><button onclick="closeLogs()">✕</button></div>
+  <div id="logView">Loading…</div>
+</dialog>
+
+<!-- Deploy dialog -->
+<dialog id="deployDlg">
+  <div class="dlg-head"><h2 id="deployTitle">Deploy</h2><button onclick="deployDlg.close()">✕</button></div>
+  <div id="deployView"></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let services = [];
+let logSource = null;
+let deployTimer = null;
+
+function token() { return localStorage.getItem("ac_token") || ""; }
+function saveToken() { localStorage.setItem("ac_token", $("token").value.trim()); refresh(); }
+$("token").value = token();
+
+async function api(path, opts = {}) {
+  const res = await fetch("/api" + path, {
+    ...opts,
+    headers: { "Authorization": "Bearer " + token(), "Content-Type": "application/json", ...(opts.headers || {}) },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || ("HTTP " + res.status));
+  return body;
+}
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.opacity = 1; setTimeout(() => t.style.opacity = 0, 3200); }
+function fmtBytes(n) { if (!n) return "—"; if (n > 1 << 30) return (n / (1 << 30)).toFixed(1) + " GB"; if (n > 1 << 20) return (n / (1 << 20)).toFixed(0) + " MB"; return (n / 1024).toFixed(0) + " KB"; }
+function fmtUptime(s) { if (!s) return "—"; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + "d " + h + "h" : h ? h + "h " + m + "m" : m + "m"; }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+async function refresh() {
+  if (!token()) { toast("Enter the admin token first"); return; }
+  try {
+    const body = await api("/v1/overview");
+    services = body.data || [];
+    render();
+    $("lastRefresh").textContent = "Updated " + new Date().toLocaleTimeString();
+    $("hdrEnv").textContent = location.host;
+  } catch (e) { toast(e.message); }
+}
+
+function render() {
+  const up = services.filter((s) => s.status.active).length;
+  const healthy = services.filter((s) => s.status.health === "ok").length;
+  $("summary").innerHTML = [
+    ["Services", services.length], ["Running", up], ["Healthy", healthy],
+    ["Stopped", services.length - up],
+  ].map(([l, v]) => `<div class="stat"><span>${l}</span><strong>${v}</strong></div>`).join("");
+
+  $("grid").innerHTML = services.map((s) => {
+    const st = s.status || {};
+    const statePill = st.unsupported ? '<span class="pill na">n/a os</span>'
+      : st.active ? '<span class="pill ok">running</span>' : '<span class="pill down">' + esc(st.sub || "stopped") + '</span>';
+    const healthPill = st.health === "ok" ? '<span class="pill ok">health ' + st.health_code + '</span>'
+      : st.health === "fail" ? '<span class="pill warn">health ' + (st.health_code || "✕") + '</span>' : "";
+    return `<div class="card ${st.active ? "" : "down"}">
+      <div class="card-head"><h3>${esc(s.name)}</h3>${statePill}${healthPill}
+        <span style="flex:1"></span>
+        <button title="Edit" onclick="openEditor('${esc(s.name)}')">✎</button>
+        <button title="Remove from catalog" onclick="removeService('${esc(s.name)}')">🗑</button>
+      </div>
+      <div class="desc">${esc(s.description || "")}</div>
+      <div class="metrics">
+        <span>CPU <b>${st.cpu_percent ? st.cpu_percent.toFixed(1) + "%" : "—"}</b></span>
+        <span>Mem <b>${fmtBytes(st.mem_rss_bytes)}</b></span>
+        <span>Uptime <b>${fmtUptime(st.uptime_sec)}</b></span>
+        ${s.port ? `<span>Port <b>${s.port}</b></span>` : ""}
+      </div>
+      <div class="actions">
+        <button class="go" onclick="act('${esc(s.name)}','start')">▶ Start</button>
+        <button onclick="act('${esc(s.name)}','restart')">⟳ Restart</button>
+        <button class="danger" onclick="act('${esc(s.name)}','stop')">■ Stop</button>
+        <button onclick="openLogs('${esc(s.name)}')">Logs</button>
+        ${s.git_repo ? `<button onclick="deploy('${esc(s.name)}')">⬆ Pull &amp; restart</button>` : ""}
+      </div>
+      ${s.git_repo ? `<div class="git">⎇ ${esc(s.git_branch || "main")} · ${esc(s.git_repo)}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+async function act(name, verb) {
+  try { const r = await api(`/v1/services/${name}/${verb}`, { method: "POST" }); toast(r.data.message); } catch (e) { toast(e.message); }
+  setTimeout(refresh, 1200);
+}
+
+function openEditor(name) {
+  const s = name ? services.find((x) => x.name === name) : null;
+  $("editorTitle").textContent = s ? "Edit — " + s.name : "Add service";
+  $("f_name").value = s?.name || ""; $("f_name").disabled = !!s;
+  $("f_group").value = s?.group || ""; $("f_unit").value = s?.unit || "";
+  $("f_port").value = s?.port || ""; $("f_dir").value = s?.dir || "";
+  $("f_health").value = s?.health_path || ""; $("f_desc").value = s?.description || "";
+  $("f_repo").value = s?.git_repo || ""; $("f_branch").value = s?.git_branch || "";
+  $("f_build").value = s?.build_command || "";
+  $("editor").showModal();
+}
+
+async function saveService() {
+  const name = $("f_name").value.trim();
+  const body = {
+    name, group: $("f_group").value.trim(), unit: $("f_unit").value.trim(),
+    port: parseInt($("f_port").value || "0", 10), dir: $("f_dir").value.trim(),
+    health_path: $("f_health").value.trim(), description: $("f_desc").value.trim(),
+    git_repo: $("f_repo").value.trim(), git_branch: $("f_branch").value.trim(),
+    build_command: $("f_build").value.trim(),
+  };
+  try { await api("/v1/services/" + name, { method: "PUT", body: JSON.stringify(body) }); $("editor").close(); refresh(); }
+  catch (e) { toast(e.message); }
+}
+
+async function removeService(name) {
+  if (!confirm(`Remove "${name}" from the catalog? The service itself keeps running.`)) return;
+  try { await api("/v1/services/" + name, { method: "DELETE" }); refresh(); } catch (e) { toast(e.message); }
+}
+
+async function openLogs(name) {
+  $("logsTitle").textContent = "Logs — " + name;
+  $("logView").textContent = "Loading…";
+  $("logs").showModal();
+  try {
+    const snap = await api(`/v1/services/${name}/logs?lines=200`);
+    $("logView").textContent = snap.data || "(no log lines)";
+    if (logSource) logSource.close();
+    logSource = new EventSource("/api/v1/services/" + name + "/logs/stream?token=" + encodeURIComponent(token()));
+    logSource.onmessage = (ev) => {
+      const v = $("logView");
+      v.textContent += "\n" + JSON.parse(ev.data);
+      v.scrollTop = v.scrollHeight;
+    };
+  } catch (e) { $("logView").textContent = e.message; }
+}
+function closeLogs() { if (logSource) { logSource.close(); logSource = null; } $("logs").close(); }
+
+async function deploy(name) {
+  $("deployTitle").textContent = "Deploy — " + name;
+  $("deployView").innerHTML = "Starting…";
+  $("deployDlg").showModal();
+  try { await api(`/v1/services/${name}/deploy`, { method: "POST" }); } catch (e) { toast(e.message); }
+  if (deployTimer) clearInterval(deployTimer);
+  deployTimer = setInterval(() => pollDeploy(name), 1500);
+  pollDeploy(name);
+}
+
+async function pollDeploy(name) {
+  try {
+    const r = await api(`/v1/services/${name}/deploy`);
+    const rows = (r.history?.[0]?.events || []).map((e) =>
+      `<div class="step">${e.ok ? "✅" : "❌"} <b>${esc(e.step)}</b> — ${esc(e.message)}<br><small>${new Date(e.at).toLocaleTimeString()}</small></div>`).join("");
+    $("deployView").innerHTML = rows || "Waiting for events…";
+    if (!r.running && r.history?.[0]?.ended) { clearInterval(deployTimer); refresh(); }
+  } catch (e) { /* keep polling */ }
+}
+
+if (token()) refresh();
+setInterval(() => { if (token()) refresh(); }, 15000);
+</script>
+</body>
+</html>
