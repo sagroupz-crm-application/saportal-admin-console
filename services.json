@@ -135,7 +135,7 @@
     "dir": "/opt/saportal/frontend-service",
     "unit": "saportal-webui",
     "port": 3000,
-    "health_path": "/login",
+    "health_path": "/api/health",
     "group": "edge",
     "build_command": "npm ci && npm run build",
     "git_repo": "https://github.com/designsagokul/saportal-webui.git"
