@@ -3,118 +3,131 @@
     "name": "ai",
     "description": "AI insights, receipt extraction, dashboard generation",
     "dir": "/opt/saportal/ai",
-    "unit": "saportal-ai",
+    "unit": "saportal@ai",
     "port": 8011,
     "group": "logic",
-    "build_command": "go build -o bin/ai-release ."
+    "build_command": "go build -o bin/ai-release .",
+    "git_repo": "https://github.com/designsagokul/saportal-ai.git"
   },
   {
     "name": "analytics",
     "description": "Dashboards, reports, saved reports, personal dashboards",
     "dir": "/opt/saportal/analytics",
-    "unit": "saportal-analytics",
+    "unit": "saportal@analytics",
     "port": 8005,
     "group": "logic",
-    "build_command": "go build -o bin/analytics ."
+    "build_command": "go build -o bin/analytics .",
+    "git_repo": "https://github.com/designsagokul/saportal-analytics.git"
   },
   {
     "name": "dataservice",
     "description": "Database access layer",
     "dir": "/opt/saportal/dataservice",
-    "unit": "saportal-dataservice",
+    "unit": "saportal@dataservice",
     "port": 8000,
     "group": "core",
-    "build_command": "go build -o bin/dataservice ."
+    "build_command": "go build -o bin/dataservice .",
+    "git_repo": "https://github.com/designsagokul/saportal-dataservice.git"
   },
   {
     "name": "expense",
     "description": "Claims, mileage, travel, expense rates",
     "dir": "/opt/saportal/expense",
-    "unit": "saportal-expense",
+    "unit": "saportal@expense",
     "port": 8004,
     "group": "logic",
-    "build_command": "go build -o bin/expense ."
+    "build_command": "go build -o bin/expense .",
+    "git_repo": "https://github.com/designsagokul/saportal-expense.git"
   },
   {
     "name": "gateway",
     "description": "Public API gateway",
     "dir": "/opt/saportal/gateway",
-    "unit": "saportal-gateway",
+    "unit": "saportal@gateway",
     "port": 8080,
     "group": "edge",
-    "build_command": "go build -o bin/gateway ."
+    "build_command": "go build -o bin/gateway .",
+    "git_repo": "https://github.com/designsagokul/saportal-gateway.git"
   },
   {
     "name": "identity",
     "description": "Auth, users, organizations, roles",
     "dir": "/opt/saportal/identity",
-    "unit": "saportal-identity",
+    "unit": "saportal@identity",
     "port": 8001,
     "group": "logic",
-    "build_command": "go build -o bin/identity ."
+    "build_command": "go build -o bin/identity .",
+    "git_repo": "https://github.com/designsagokul/saportal-identity.git"
   },
   {
     "name": "leaves",
     "description": "Leave policies, balances, applications",
     "dir": "/opt/saportal/leaves",
-    "unit": "saportal-leaves",
+    "unit": "saportal@leaves",
     "port": 8009,
     "group": "logic",
-    "build_command": "go build -o bin/leaves ."
+    "build_command": "go build -o bin/leaves .",
+    "git_repo": "https://github.com/designsagokul/saportal-leaves.git"
   },
   {
     "name": "notification",
     "description": "In-app and external notifications, templates",
     "dir": "/opt/saportal/notification",
-    "unit": "saportal-notification",
+    "unit": "saportal@notification",
     "port": 8006,
     "group": "logic",
-    "build_command": "go build -o bin/notification ."
+    "build_command": "go build -o bin/notification .",
+    "git_repo": "https://github.com/designsagokul/saportal-notification.git"
   },
   {
     "name": "operations",
     "description": "Orders, payments, service dispatch, bug reports, custom modules",
     "dir": "/opt/saportal/operations",
-    "unit": "saportal-operations",
+    "unit": "saportal@operations",
     "port": 8012,
     "group": "logic",
-    "build_command": "go build -o bin/operations ."
+    "build_command": "go build -o bin/operations .",
+    "git_repo": "https://github.com/designsagokul/saportal-operations.git"
   },
   {
     "name": "payroll",
     "description": "Salary structures, payslips, goals, PLR, sales targets",
     "dir": "/opt/saportal/payroll",
-    "unit": "saportal-payroll",
+    "unit": "saportal@payroll",
     "port": 8010,
     "group": "logic",
-    "build_command": "go build -o bin/payroll ."
+    "build_command": "go build -o bin/payroll .",
+    "git_repo": "https://github.com/designsagokul/saportal-payroll.git"
   },
   {
     "name": "project",
     "description": "Leads, opportunities, customers, products, quotations, targets",
     "dir": "/opt/saportal/project",
-    "unit": "saportal-project",
+    "unit": "saportal@project",
     "port": 8002,
     "group": "logic",
-    "build_command": "go build -o bin/project ."
+    "build_command": "go build -o bin/project .",
+    "git_repo": "https://github.com/designsagokul/saportal-project.git"
   },
   {
     "name": "timesheets",
     "description": "Timesheet weeks and approvals",
     "dir": "/opt/saportal/timesheets",
-    "unit": "saportal-timesheets",
+    "unit": "saportal@timesheets",
     "port": 8008,
     "group": "logic",
-    "build_command": "go build -o bin/timesheets ."
+    "build_command": "go build -o bin/timesheets .",
+    "git_repo": "https://github.com/designsagokul/saportal-timesheets.git"
   },
   {
     "name": "tracking",
     "description": "Attendance, visits, beat plans, daily logs, collaboration",
     "dir": "/opt/saportal/tracking",
-    "unit": "saportal-tracking",
+    "unit": "saportal@tracking",
     "port": 8003,
     "group": "logic",
-    "build_command": "go build -o bin/tracking ."
+    "build_command": "go build -o bin/tracking .",
+    "git_repo": "https://github.com/designsagokul/saportal-tracking.git"
   },
   {
     "name": "webui",
@@ -124,6 +137,7 @@
     "port": 3000,
     "health_path": "/login",
     "group": "edge",
-    "build_command": "npm ci \u0026\u0026 npm run build"
+    "build_command": "npm ci && npm run build",
+    "git_repo": "https://github.com/designsagokul/saportal-webui.git"
   }
 ]

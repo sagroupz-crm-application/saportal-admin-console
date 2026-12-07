@@ -73,9 +73,16 @@ func (rt Runtime) Probe(s Service) Status {
 		return st
 	}
 	out, err := rt.systemctl("show", s.Unit,
-		"--property=ActiveState,SubState,MainPID,ActiveEnterTimestamp", "--no-page", "-p").Output()
+		"--property=ActiveState,SubState,MainPID,ActiveEnterTimestamp", "--no-page").Output()
 	if err != nil {
-		st.Sub = "unit-missing"
+		msg := err.Error()
+		if ee, ok := err.(*exec.ExitError); ok {
+			msg += " | stderr: " + string(ee.Stderr)
+		}
+		if len(msg) > 180 {
+			msg = msg[:180]
+		}
+		st.Sub = "unit-missing: " + msg
 		st.Health = "n/a"
 		return st
 	}
