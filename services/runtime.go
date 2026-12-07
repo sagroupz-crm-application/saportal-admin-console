@@ -31,21 +31,19 @@ type Runtime struct {
 func (rt Runtime) Linux() bool { return runtime.GOOS == "linux" }
 
 func (rt Runtime) systemctl(args ...string) *exec.Cmd {
-	full := append([]string{}, args...)
 	if rt.Sudo != "" {
-		full = append(strings.Fields(rt.Sudo), full...)
-		return exec.Command(full[0], full[1:]...)
+		full := append(strings.Fields(rt.Sudo), "systemctl")
+		return exec.Command(full[0], append(full[1:], args...)...)
 	}
-	return exec.Command("systemctl", full...)
+	return exec.Command("systemctl", args...)
 }
 
 func (rt Runtime) journalctl(args ...string) *exec.Cmd {
-	full := append([]string{}, args...)
 	if rt.Sudo != "" {
-		full = append(strings.Fields(rt.Sudo), full...)
-		return exec.Command(full[0], full[1:]...)
+		full := append(strings.Fields(rt.Sudo), "journalctl")
+		return exec.Command(full[0], append(full[1:], args...)...)
 	}
-	return exec.Command("journalctl", full...)
+	return exec.Command("journalctl", args...)
 }
 
 // Status is the live snapshot of one service shown on the dashboard.
